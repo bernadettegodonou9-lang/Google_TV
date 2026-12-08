@@ -1,0 +1,16 @@
+SITE VIDEOS - VERSION SERVEUR (projet d'apprentissage, points fictifs)
+
+SUR VOTRE PC (gratuit)
+1. Installez Node.js (version LTS) : https://nodejs.org
+2. Extrayez ce dossier. Double-cliquez sur LANCER.bat
+   (ou, dans un terminal ouvert dans le dossier : node server.js)
+3. Ouvrez http://localhost:3000 sur le PC.
+   Les telephones du meme Wi-Fi ouvrent l'adresse "Sur le meme Wi-Fi" affichee dans la fenetre noire.
+
+ADMIN
+Email : mohamed999@gmail.com   Mot de passe par defaut : admin1234
+Changez-le : ouvrez server.js, cherchez ADMIN_PASSWORD, ou lancez avec la variable ADMIN_PASSWORD.
+Les donnees sont gardees dans le fichier data.json (a ne pas supprimer).
+
+EN LIGNE (gratuit) : Render + Neon -> voir le guide dans la conversation.
+Variables a definir sur Render : DATABASE_URL (adresse Neon) et ADMIN_PASSWORD (votre mot de passe).
