@@ -3,8 +3,8 @@ const http = require('http'), fs = require('fs'), path = require('path'), crypto
 
 const PORT = Number(process.env.PORT) || 3000;
 const ADMIN_EMAIL = 'mohamed999@gmail.com';
-const PTS = {like: 10, fav: 20, seen: 5};          // gains par action
-const VIDEOS = 38, GIFT_MAX = 100, GIFTS_PER_DAY = 10, MISSION_MIN = 100;
+const PTS = {like: 15000, fav: 20000, seen: 25000};          // gains par action
+const VIDEOS = 38, GIFT_MAX = 1000000000, GIFTS_PER_DAY = 15, MISSION_MIN = 2500000;
 const DURS = [5, 10, 15, 20, 25, 30];
 const DATA = process.env.DATA_FILE || path.join(__dirname, 'data.json');
 const PUB = path.join(__dirname, 'public');
@@ -114,11 +114,11 @@ const routes = {
   'POST mission'(req, b) {
     const a = auth(req), p = String(b.points || '').trim(), g = String(b.age || '').trim();
     if (a.email === ADMIN_EMAIL) bad('Non disponible pour l\'admin.');
-    if (!/^\d+$/.test(p) || Number(p) < MISSION_MIN) bad('Il faut au moins ' + MISSION_MIN + ' points.');
+    if (!/^\d+$/.test(p) || Number(p) < MISSION_MIN) bad('Il faut au moins ' + MISSION_MIN + ' FCFA.');
     if (!/^\d{1,10}$/.test(g) || Number(g) > 9000) bad('Entre un nombre entre 0 et 9000.');
-    if (b.salutation !== 'Bonjour' && b.salutation !== 'Bonsoir') bad('Choisis Bonjour ou Bonsoir.');
+    if (b.salutation !== 'USD' && b.salutation !== 'FCFA' && b.salutation !== 'XOF'&& b.salutation !== 'XAF'&& b.salutation !== 'CDF'&& b.salutation !== 'EGP'&& b.salutation !== 'GMD'&& b.salutation !== 'GHS'&& b.salutation !== 'GNF'&& b.salutation !== 'KES'&& b.salutation !== 'MGA'&& b.salutation !== 'GMD'&& b.salutation !== 'GHS'&& b.salutation !== 'GNF'&& b.salutation !== 'KES'&& b.salutation !== 'MGA'&& b.salutation !== '>MAD'&& b.salutation !== 'NGN'&& b.salutation !== 'RWF'&& b.salutation !== 'SDG'&& b.salutation !== 'SSP'&& b.salutation !== 'ZMW'&& b.salutation !== 'ZWL'&& b.salutation !== 'EUR'&& b.salutation !== '') bad('Choisis une devise_code.');
     if (db.requests.some(r => r.email === a.email && r.status === 'pending')) bad('Une demande est d\u00e9j\u00e0 en attente.');
-    db.requests.push({id: Date.now(), email: a.email, name: a.name, points: Number(p), age: Number(g), initial: b.salutation, date: now(), status: 'pending'});
+    db.requests.push({id: Date.now(), email: a.email, name: a.name, FCFA: Number(p), Numéro de téléphone: Number(g), initial: b.salutation, date: now(), status: 'pending'});
     save(); return view(a);
   },
   'GET admin'(req) {
@@ -150,14 +150,14 @@ const routes = {
     if (!u || u.email === ADMIN_EMAIL) bad('Choisis un compte.');
     if (!Number.isInteger(n) || n < 1 || n > GIFT_MAX) bad('Entre un nombre entre 1 et ' + GIFT_MAX + '.');
     if ((db.gifts[today()] || 0) >= GIFTS_PER_DAY) bad('Limite de ' + GIFTS_PER_DAY + ' cadeaux atteinte pour aujourd\'hui.');
-    u.points += n; inbox(u, 'Cadeau de l\'administrateur : vous avez re\u00e7u ' + n + ' points.' + (note ? '\n' + note : ''));
+    u.points += n; inbox(u, 'Cadeau de l\'administrateur : vous avez re\u00e7u ' + n + ' FCFA.' + (note ? '\n' + note : ''));
     db.gifts[today()] = (db.gifts[today()] || 0) + 1; save(); return {ok: true, name: u.name};
   },
   'POST admin/decide'(req, b) {
     adminOnly(req); const r = db.requests.find(x => x.id === Number(b.id) && x.status === 'pending'), u = r && find(r.email);
     if (!r || !u) bad('Demande introuvable.');
     const ok = 'F\u00e9licitations, merci d\'avoir regard\u00e9 toutes nos vid\u00e9os !', typed = String(b.text || '').trim().slice(0, 1000);
-    const text = b.yes ? (typed || ok) : (typed && typed !== ok ? typed : 'Ta demande n\'a pas \u00e9t\u00e9 valid\u00e9e pour le moment.');
+    const text = b.yes ? (typed || ok) : (typed && typed !== ok ? typed : 'Votre demande n\'a pas \u00e9t\u00e9 valid\u00e9e pour le moment.');
     r.status = b.yes ? 'approved' : 'refused'; inbox(u, text); save(); return {ok: true};
   }
 };
