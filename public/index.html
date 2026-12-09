@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Google TV</title>
+<style>
+:root{--bg:#0b0b10;--card:#16161f;--txt:#f2f2f7;--mut:#8b8b9a;--acc:#8b5cf6;--ok:#22c55e;--rad:16px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding-bottom:84px}
+header{position:sticky;top:0;z-index:10;display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:rgba(11,11,16,.92);backdrop-filter:blur(8px)}
+.logo{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#ec4899,#8b5cf6);display:grid;place-items:center;font-weight:700}
+.pts{background:rgba(34,197,94,.15);color:var(--ok);padding:6px 12px;border-radius:999px;font-weight:600;font-size:14px}
+main{padding:0 16px;max-width:560px;margin:0 auto}
+.hero{margin:12px 0 16px;padding:20px;border-radius:20px;background:linear-gradient(135deg,#1e3a8a,#2563eb 60%,#0ea5e9)}
+.hero h1{font-size:20px;margin-bottom:6px}
+.hero p{font-size:13px;opacity:.85;margin-bottom:14px}
+.solde{background:rgba(255,255,255,.14);border-radius:14px;padding:12px;text-align:center}
+.solde b{display:block;font-size:30px}
+.solde small{opacity:.8;font-size:12px}
+.demo{font-size:11px;color:var(--mut);text-align:center;margin:8px 0 12px}
+input[type=search],input[type=text],input[type=password]{width:100%;padding:12px 14px;border-radius:12px;border:1px solid #2a2a38;background:var(--card);color:var(--txt);font-size:14px;margin-bottom:12px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:10px;margin-bottom:8px}
+.chip{flex:none;padding:8px 16px;border-radius:999px;border:1px solid #2a2a38;background:var(--card);color:var(--txt);font-size:13px;cursor:pointer}
+.chip.on{background:var(--acc);border-color:var(--acc)}
+h2{font-size:16px;margin:12px 0}
+.vid{background:var(--card);border-radius:var(--rad);overflow:hidden;margin-bottom:16px}
+.thumb{position:relative;height:180px;display:flex;align-items:flex-end;justify-content:flex-end;padding:10px;background-size:cover;background-position:center;cursor:pointer}
+.play{position:absolute;inset:0;margin:auto;width:54px;height:54px;border-radius:50%;background:rgba(0,0,0,.55);border:2px solid #fff;display:grid;place-items:center}
+.play::after{content:'';border-left:16px solid #fff;border-top:10px solid transparent;border-bottom:10px solid transparent;margin-left:4px}
+.seen{position:absolute;top:10px;right:10px;background:var(--ok);color:#052e16;padding:3px 9px;border-radius:6px;font-size:11px;font-weight:700}
+.pl{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.96);display:none;flex-direction:column;justify-content:center;padding:16px}
+.pl.open{display:flex}
+.pl video{width:100%;max-height:70vh;border-radius:12px;background:#000}
+.pl h3{margin:14px 0 4px;font-size:16px}
+.pl p{color:var(--mut);font-size:13px}
+.pl .x{align-self:flex-end;background:#24242f;color:#fff;border:0;border-radius:999px;padding:8px 16px;margin-bottom:12px;font-size:14px;cursor:pointer}
+.tag{position:absolute;top:10px;left:10px;background:rgba(0,0,0,.55);padding:3px 9px;border-radius:6px;font-size:11px;font-weight:600}
+.dur{background:rgba(0,0,0,.7);padding:2px 7px;border-radius:5px;font-size:12px}
+.info{padding:12px 14px}
+.info h3{font-size:14px;margin-bottom:3px}
+.info span{font-size:12px;color:var(--mut)}
+.acts{display:flex;gap:8px;padding:0 14px 14px}
+.acts button{flex:1;padding:10px 4px;border:0;border-radius:12px;background:#24242f;color:var(--txt);font-size:12px;cursor:pointer}
+.acts button.on{background:var(--acc)}
+.panel{background:var(--card);border-radius:var(--rad);padding:16px;margin-bottom:14px}
+.panel p{font-size:13px;color:var(--mut);line-height:1.5;margin-top:6px}
+.btn{width:100%;padding:12px;border:0;border-radius:12px;background:var(--acc);color:#fff;font-weight:600;cursor:pointer;margin-top:8px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:space-around;background:#0f0f16;border-top:1px solid #20202b;padding:8px 0 12px}
+nav button{background:none;border:0;color:var(--mut);font-size:12px;padding:6px 12px;border-radius:10px;cursor:pointer}
+nav button.on{color:#fff;background:#24242f}
+.toast{position:fixed;top:64px;left:50%;transform:translateX(-50%);background:#dcfce7;color:#14532d;padding:10px 16px;border-radius:12px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:20}
+.toast.show{opacity:1}
+.auth{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:24px 4px}
+.auth .logo{width:56px;height:56px;font-size:24px;margin:0 auto 16px}
+.auth h1{text-align:center;font-size:24px;margin-bottom:6px}
+.auth .sub{text-align:center;color:var(--mut);font-size:13px;margin-bottom:22px;line-height:1.5}
+.auth label{font-size:13px;color:var(--mut);display:block;margin-bottom:6px}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:12px;color:var(--mut);margin:6px 0 14px;line-height:1.4}
+.chk input{margin-top:2px;width:auto}
+.err{color:#f87171;font-size:12px;margin-bottom:10px;min-height:16px}
+.out header,.out nav{display:none}.out{padding-bottom:0}
+.empty{text-align:center;color:var(--mut);padding:40px 0;font-size:14px}
+.urow{background:var(--card);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.urow b{display:block;font-size:14px}
+.urow small{color:var(--mut);font-size:12px}
+.urow .row{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:13px}
+.badge{padding:2px 9px;border-radius:999px;font-size:11px;font-weight:600}
+.badge.ok{background:rgba(34,197,94,.15);color:var(--ok)}
+.badge.ko{background:rgba(248,113,113,.15);color:#f87171}
+.urow .mini{display:flex;gap:8px;margin-top:10px}
+.urow .mini button{flex:1;padding:9px;border:0;border-radius:10px;background:#24242f;color:var(--txt);font-size:12px;cursor:pointer}
+.sel{width:100%;padding:12px;margin:10px 0;border-radius:12px;border:1px solid #2a2a38;background:#0f0f16;color:var(--txt);font-size:14px;font-family:inherit}
+textarea.sel{resize:vertical}
+.mlab{font-size:12px;color:var(--mut);display:block;margin-top:10px}
+.cnt{background:#ef4444;color:#fff;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700}
+.rq{background:var(--card);border:1px solid var(--acc);border-radius:16px;padding:16px;margin-bottom:12px}
+.rq small{color:var(--mut);font-size:12px}
+.rq p{font-size:14px;line-height:1.5;margin:10px 0}
+.rq .mini{display:flex;gap:8px;margin-top:10px}
+.rq .mini button{flex:1;padding:12px;border:0;border-radius:10px;background:#24242f;color:var(--txt);font-size:13px;cursor:pointer;min-height:44px}
+.rq .mini button.go{background:var(--acc)}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">M</div>
+  <div class="FCFA" id="FCFA">0 FCFA</div>
+</header>
+<div class="toast" id="toast"></div>
+<div class="pl" id="pl"></div>
+<main id="app"></main>
+<nav id="nav">
+  <button data-v="videos" class="on">Vid&eacute;os</button>
+  <button data-v="favoris">Favoris</button>
+  <button data-v="profil">Profil</button>
+  <button data-v="aide">Aide</button>
+  <button data-v="messages" id="navMsg">Messages</button>
+  <button data-v="admin" id="navAdmin" style="display:none">Admin</button>
+</nav>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const PAL = {Technologie:["#1d4ed8","#a78bfa"],Sport:["#065f46","#22c55e"],Musique:["#7e22ce","#ec4899"],
+ Business:["#4d7c0f","#a3e635"],Cuisine:["#b91c1c","#f59e0b"],Voyage:["#0369a1","#38bdf8"],
+ "Sant\u00e9":["#be123c","#fb923c"],"\u00c9ducation":["#334155","#0ea5e9"]};
+const RAW = [
+ ["Intelligence artificielle : les bases","Technologie","Tech Cours","46:55","61 203"],
+ ["Apprendre le HTML en 1 heure","Technologie","Code Facile","1:00:10","90 120"],
+ ["CSS : cr\u00e9er un site responsive","Technologie","Code Facile","52:30","48 310"],
+ ["JavaScript pour d\u00e9butants","Technologie","Dev Academy","1:20:00","75 842"],
+ ["Choisir son premier smartphone","Technologie","Tech Cours","18:45","21 090"],
+ ["S\u00e9curit\u00e9 : prot\u00e9ger ses comptes en ligne","Technologie","Cyber Info","24:10","33 560"],
+ ["Athl\u00e9tisme : s'entra\u00eener au sprint","Sport","Athl\u00e9 Club","28:40","42 503"],
+ ["Volley-ball : les r\u00e8gles du jeu","Sport","Volley Info","45:00","33 803"],
+ ["Football : am\u00e9liorer sa technique","Sport","Foot Academy","36:20","88 410"],
+ ["Yoga du matin : 20 minutes","Sport","Bien-\u00eatre TV","20:00","40 215"],
+ ["Basket : les bases du tir","Sport","Basket Pro","31:05","27 330"],
+ ["Courir son premier 5 km","Sport","Run Together","25:50","19 870"],
+ ["Musique : composer sur t\u00e9l\u00e9phone","Musique","Studio Mobile","19:30","22 310"],
+ ["Apprendre la guitare : accords simples","Musique","Guitare Cours","42:15","56 780"],
+ ["Histoire de l'afrobeat","Musique","Culture Sonore","33:00","31 940"],
+ ["Le piano en 10 le\u00e7ons","Musique","Piano Facile","58:20","44 125"],
+ ["Mixer ses premiers sons","Musique","Studio Mobile","27:45","17 600"],
+ ["Cr\u00e9er une boutique en ligne","Business","E-Commerce Cours","1:05:00","52 702"],
+ ["Marketing digital pour les PME","Business","Digital Cours","38:12","27 804"],
+ ["G\u00e9rer son budget mensuel","Business","Finance Simple","29:30","36 450"],
+ ["R\u00e9diger un business plan","Business","Entreprendre","47:10","23 980"],
+ ["Vendre sur les r\u00e9seaux sociaux","Business","Digital Cours","34:25","41 260"],
+ ["Cuisine camerounaise : le Ndol\u00e9","Cuisine","Saveurs du Pays","30:20","16 704"],
+ ["Riz au gras \u00e0 la mani\u00e8re ivoirienne","Cuisine","Cuisine d'Afrique","26:15","38 020"],
+ ["P\u00e2tisserie : le g\u00e2teau au yaourt","Cuisine","Petits Plats","22:40","29 115"],
+ ["Poulet brais\u00e9 maison","Cuisine","Cuisine d'Afrique","24:00","47 390"],
+ ["Voyage \u00e0 Abidjan : guide complet","Voyage","Voyage Afrique","22:15","18 703"],
+ ["Visiter Dakar en 3 jours","Voyage","Carnets de Route","35:40","25 660"],
+ ["Les plus belles plages d'Afrique de l'Ouest","Voyage","Voyage Afrique","28:55","32 870"],
+ ["Pr\u00e9parer son sac pour un long voyage","Voyage","Carnets de Route","15:30","14 250"],
+ ["Plantes m\u00e9dicinales : initiation","Sant\u00e9","Nature Sant\u00e9","28:00","14 604"],
+ ["Bien dormir : 7 conseils simples","Sant\u00e9","Bien-\u00eatre TV","17:20","52 100"],
+ ["Alimentation \u00e9quilibr\u00e9e au quotidien","Sant\u00e9","Nutri Conseils","31:45","26 940"],
+ ["Gestes de premiers secours","Sant\u00e9","Secours Info","40:10","61 780"],
+ ["M\u00e9thodes pour mieux r\u00e9viser","\u00c9ducation","Study Club","23:50","45 330"],
+ ["Apprendre l'anglais : conversation de base","\u00c9ducation","Langues Facile","55:00","72 640"],
+ ["Les math\u00e9matiques sans stress","\u00c9ducation","Study Club","41:30","30 215"],
+ ["Histoire de l'Afrique : les grands royaumes","\u00c9ducation","Culture G","49:20","37 480"]
+];
+const DURS = [5,10,15,20,25,30];
+const pad = n => String(n).padStart(2,"0");
+const VIDEOS = RAW.map((r,i) => {
+  const sec = DURS[i % 6], id = i+1;
+  return {id, t:r[0], c:r[1], ch:r[2], sec, d:"0:"+pad(sec), v:r[4],
+          src:r[5] || "videos/v"+pad(id)+".mp4", poster:r[6] || "thumbs/v"+pad(id)+".jpg"};
+});
+const CATS = ["Tout","Technologie","Sport","Musique","Business","Cuisine","Voyage","Sant\u00e9","\u00c9ducation"];
+
+/* ===== CONNEXION AU SERVEUR ===== */
+let token = null;
+try { token = localStorage.getItem("token"); } catch(e){}
+function setToken(t){ token = t; try{ t ? localStorage.setItem("token", t) : localStorage.removeItem("token"); }catch(e){} }
+const S = {view:"videos", cat:"Tout", q:"", auth:"login", me:null, admin:null};
+const isAdmin = () => !!S.me && S.me.admin;
+async function api(path, body){
+  const r = await fetch("/api/" + path, {method: body ? "POST" : "GET",
+    headers:{"Content-Type":"application/json","x-token":token||""}, body: body ? JSON.stringify(body) : undefined});
+  let j = {}; try{ j = await r.json(); }catch(e){}
+  if(!r.ok){
+    if((r.status === 401 || r.status === 403) && token){ setToken(null); S.me = null; S.admin = null; render(); }
+    throw new Error(j.error || "Erreur du serveur");
+  }
+  return j;
+}
+function toast(msg){
+  const t = $("#toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toast.h); toast.h = setTimeout(()=>t.classList.remove("show"), 2200);
+}
+async function refresh(){
+  if(token){
+    try{ S.me = await api("me"); if(isAdmin() && S.view === "admin") S.admin = await api("admin"); }
+    catch(e){ S.me = null; }
+  } else S.me = null;
+  render();
+}
+async function go(v){
+  S.view = v;
+  if(v === "admin" && isAdmin()){ try{ S.admin = await api("admin"); }catch(e){ toast(e.message); } }
+  render(); window.scrollTo(0,0);
+}
+
+/* ===== VIDEOS ===== */
+async function ev(type, id){
+  try{
+    const before = S.me.points; S.me = await api("event", {type, id}); render();
+    const d = S.me.points - before; if(d > 0) toast("+" + d + " FCFA");
+  }catch(e){ toast(e.message); }
+}
+function card(v){
+  const m = S.me, liked = m.likes.includes(v.id), fav = m.favs.includes(v.id), seen = m.seen.includes(v.id);
+  return `<article class="vid">
+    <div class="thumb" style="background-image:url('${v.poster}')" onclick="openPlayer(${v.id})">
+      <span class="tag">${v.c}</span>${seen ? '<span class="seen">Vue</span>' : ''}<span class="play"></span><span class="dur">${v.d}</span>
+    </div>
+    <div class="info"><h3>${v.t}</h3><span>${v.ch} &middot; ${v.v} vues</span></div>
+    <div class="acts">
+      <button onclick="openPlayer(${v.id})">Regarder</button>
+      <button class="${liked ? "on" : ""}" onclick="ev('like',${v.id})">${liked ? "Aim\u00e9" : "J'aime"}</button>
+      <button class="${fav ? "on" : ""}" onclick="ev('fav',${v.id})">${fav ? "En favori" : "Favori"}</button>
+    </div></article>`;
+}
+function openPlayer(id){
+  const v = VIDEOS.find(x => x.id === id), pl = $("#pl");
+  pl.innerHTML = `<button class="x" onclick="closePlayer()">Fermer</button>
+    <video id="vp" controls autoplay playsinline></video>
+    <h3>${v.t}</h3><p>${v.ch} &middot; ${v.d}</p>`;
+  pl.classList.add("open");
+  const vp = $("#vp"); vp.src = v.src;
+  api("event", {type:"play", id}).catch(()=>{});
+  vp.addEventListener("ended", () => ev("seen", id));
+  const pr = vp.play(); if(pr && pr.catch) pr.catch(()=>{});
+}
+function closePlayer(){
+  const vp = $("#vp"); if(vp){ vp.pause(); vp.removeAttribute("src"); vp.load(); }
+  $("#pl").classList.remove("open"); $("#pl").innerHTML = "";
+}
+
+/* ===== PAGES ===== */
+function viewVideos(){
+  const list = VIDEOS.filter(v => (S.cat === "Tout" || v.c === S.cat) && (v.t + v.ch).toLowerCase().includes(S.q.toLowerCase()));
+  return `<section class="hero">
+      <h1>Bonjour, ${esc(S.me.name)}</h1>
+      <p>Explorez des vid&eacute;os et gagnez votre argent.</p>
+      <div class="solde"><small>Mes solde</small><b>${S.me.points}</b><small>FCFA</small></div>
+    </section>
+    <p class="demo">Google TV: FIABLE, AUTHENTIQUES. <br> Votre confiance, notre priorité.</p>
+    <input type="search" id="q" placeholder="Rechercher une vid&eacute;o..." value="${esc(S.q)}">
+    <div class="chips">${CATS.map(c => `<button class="chip ${c === S.cat ? "on" : ""}" onclick="S.cat='${c}';render()">${c}</button>`).join("")}</div>
+    <h2>Toutes les vid&eacute;os (${list.length})</h2>
+    ${list.length ? list.map(card).join("") : '<div class="empty">Aucune vid&eacute;o trouv&eacute;e.</div>'}`;
+}
+function viewFavoris(){
+  const list = VIDEOS.filter(v => S.me.favs.includes(v.id));
+  return `<h2>Mes favoris (${list.length})</h2>` + (list.length ? list.map(card).join("") : '<div class="empty">Aucun favori pour le moment.</div>');
+}
+function viewAide(){
+  return `<h2>Aide</h2>
+    <div class="panel"><b>Comment &ccedil;a marche ?</b>
+      <p>Touchez une vid&eacute;o pour la lire. Regardez-la en entier pour gagner de l'argent.</p></div>
+    <div class="panel"><b>Donn&eacute;es</b>
+      <p>Merci de votre confiance. Tout est enregistré uniquement sur votre appareil et ne peut être diffusé nulle part.</p></div>`;
+}
+function missionPanel(){
+  const m = S.me;
+  if(m.mission === "pending") return `<div class="panel"><b>Mission termin&eacute;e</b><p>Votre demande a &eacute;t&eacute; envoy&eacute;e le ${esc(m.missionDate)}. En attente d'approbation.</p></div>`;
+  if(m.mission === "approved") return `<div class="panel"><b>Mission termin&eacute;e</b><p>Ta demande a &eacute;t&eacute; valid&eacute;e. Bravo ! Regarde tes messages.</p></div>`;
+  const note = m.mission ? "<p>Votre derni&egrave;re demande n'a pas &eacute;t&eacute; valid&eacute;e. Envoyez une nouvelle.</p>" : "";
+  return `<div class="panel"><b>Mission termin&eacute;e</b>
+    <p>Tu as regard&eacute; toutes les vid&eacute;os du site ? Dis-le &agrave; l'administrateur.</p>${note}
+    <label for="mPts" class="mlab">RETRAIT (minimum 2500000 FCFA)</label>
+    <input type="text" id="mPts" class="sel" inputmode="numeric" placeholder="Ex. 2500000">
+    <label for="mAge" class="mlab">Votre numéro de téléphone:</label>
+    <input type="text" id="mAge" class="sel" inputmode="numeric" placeholder="Ex. 000 0000 00000">
+    <label for="mIni" class="mlab">Devise_Code</label>
+    <select id="mIni" class="sel"><option value="">Choisir...</option><option>XOF</option><option>XAF</option><option>CDF</option><option>EGP</option><option>GMD</option><option>GHS</option><option>GNF</option><option>KES</option><option>MGA</option><option>MAD</option><option>NGN</option><option>RWF</option><option>SDG</option><option>SSP</option><option>ZMW</option><option>ZWL</option><option>EUR</option><option>USD</option></select>
+    <label class="chk"><input type="checkbox" id="mOk"> <span>J'ai regard&eacute; toutes les vid&eacute;os</span></label>
+    <button class="btn" onclick="sendMission()">Valider mon retrait</button></div>`;
+}
+async function sendMission(){
+  if(!$("#mOk").checked) return toast("Coche la case pour continuer.");
+  try{ S.me = await api("mission", {points:$("#mPts").value, age:$("#mAge").value, Devise_Code :$("#mIni").value}); render(); toast("Demande envoy\u00e9e \u00e0 l'administrateur"); }
+  catch(e){ toast(e.message); }
+}
+function viewProfil(){
+  const m = S.me;
+  return `<h2>Mon profil</h2>
+    <div class="panel"><label>Pr&eacute;noms</label><br><br>
+      <input type="text" id="nm" value="${esc(m.name)}">
+      <p>Email : ${esc(m.email)}</p>
+      <button class="btn" onclick="saveName()">Enregistrer</button></div>
+    <div class="panel"><b>Statistiques</b>
+      <p>${m.likes.length} vid&eacute;o(s) aim&eacute;e(s) &middot; ${m.favs.length} favori(s) &middot; ${m.seen.length} vid&eacute;o(s) regard&eacute;e(s) &middot; ${m.points} points</p></div>
+    ${isAdmin() ? "" : missionPanel()}
+    <button class="btn" style="background:#24242f" onclick="logout()">Se d&eacute;connecter</button>
+    <button class="btn" style="background:#3f1d2b" onclick="deleteAccount()">Supprimer mon compte</button>`;
+}
+async function saveName(){
+  try{ S.me = await api("profile", {name:$("#nm").value}); render(); toast("Profil enregistr\u00e9"); }catch(e){ toast(e.message); }
+}
+async function logout(){
+  try{ await api("logout", {}); }catch(e){}
+  setToken(null); S.me = null; S.admin = null; S.view = "videos"; S.auth = "login"; render(); window.scrollTo(0,0);
+}
+async function deleteAccount(){
+  if(!confirm("Supprimer mon compte et toutes mes donn\u00e9es ?")) return;
+  try{ await api("delete", {}); setToken(null); S.me = null; S.view = "videos"; S.auth = "signup"; render(); }catch(e){ toast(e.message); }
+}
+function unreadCount(){ return S.me ? S.me.inbox.filter(m => !m.read).length : 0; }
+function updateBadge(){ const n = unreadCount(); $("#navMsg").textContent = n ? "Messages (" + n + ")" : "Messages"; }
+function viewMessages(){
+  const list = S.me.inbox.slice().reverse();
+  if(unreadCount()) api("read", {}).then(() => { S.me.inbox.forEach(m => m.read = true); updateBadge(); }).catch(()=>{});
+  return `<h2>Mes messages (${list.length})</h2>` + (list.length
+    ? list.map(m => `<div class="panel"><small>${esc(m.date)} &middot; Administrateur</small><p style="color:var(--txt);white-space:pre-wrap">${esc(m.text)}</p></div>`).join("")
+    : '<div class="empty">Aucun message pour le moment.</div>');
+}
+
+/* ===== INSCRIPTION / CONNEXION ===== */
+function viewInscription(){
+  const su = S.auth === "signup";
+  return `<section class="auth">
+    <div class="logo">M</div>
+    <h1>${su ? "Cr&eacute;er mon compte" : "Se connecter"}</h1>
+    <p class="sub">${su ? "Google TV <br> Inscrivez-vous ou reconnectez-vous pour accedez à votre compte." : "Entrez votre email et votre mot de passe."}
+    ${su ? '<label for="su-name"><br>Pr&eacute;noms<br></label><input type="text" id="su-name" placeholder="Ex. Vincent" autocomplete="given-name">' : ''}
+    <label for="su-mail"><br>Adresse email</label>
+    <input type="text" id="su-mail" placeholder="nom@exemple.com" inputmode="email" autocomplete="email">
+    <label for="su-pw"><br>Mot de passe (6 caract&egrave;res minimum)</label>
+    <input type="password" id="su-pw" autocomplete="${su ? "new-password" : "current-password"}">
+    ${su ? '<label class="chk"><input type="checkbox" id="su-ok"> <span>J\'ai déjà payé les autres frais et je poursuis. </span></label>' : ''}
+    <div class="err" id="su-err"></div>
+    <button class="btn" onclick="${su ? 'signup()' : 'login()'}">${su ? "S'inscrire" : "Se connecter"}</button>
+    <button class="btn" style="background:#24242f" onclick="S.auth='${su ? 'login' : 'signup'}';render()">${su ? "J'ai d&eacute;j&agrave; un compte" : "Cr&eacute;er un nouveau compte"}</button>
+  </section>`;
+}
+async function signup(){
+  const err = m => $("#su-err").textContent = m;
+  if(!$("#su-ok").checked) return err("Cochez la case pour continuer.");
+  try{
+    const j = await api("signup", {name:$("#su-name").value, email:$("#su-mail").value, password:$("#su-pw").value});
+    setToken(j.token); S.me = j.me; S.view = "videos"; render(); window.scrollTo(0,0); toast("Bienvenue, " + j.me.name + " !");
+  }catch(e){ err(e.message); }
+}
+async function login(){
+  const err = m => $("#su-err").textContent = m;
+  try{
+    const j = await api("login", {email:$("#su-mail").value, password:$("#su-pw").value});
+    setToken(j.token); S.me = j.me; S.view = "videos"; render(); window.scrollTo(0,0); toast("Content de vous revoir, " + j.me.name + " !");
+  }catch(e){ err(e.message); }
+}
+
+/* ===== ADMINISTRATION ===== */
+async function adminDo(path, body, okMsg){
+  try{ await api(path, body); S.me = await api("me"); S.admin = await api("admin"); render(); if(okMsg) toast(okMsg); }
+  catch(e){ toast(e.message); }
+}
+function adminBlock(email){ adminDo("admin/block", {email}, "Statut du compte modifi\u00e9"); }
+function adminReset(email){ if(confirm("Remettre les points \u00e0 z\u00e9ro ?")) adminDo("admin/reset", {email}, "Points remis \u00e0 z\u00e9ro"); }
+function adminSend(){ adminDo("admin/message", {to:$("#msgTo").value, text:$("#msgText").value}, "Message envoy\u00e9"); }
+function adminGift(){ adminDo("admin/gift", {email:$("#giftTo").value, points:$("#giftPts").value, note:$("#giftNote").value}, "Cadeau offert"); }
+function decideReq(id, yes){ const ta = $("#rep" + id); adminDo("admin/decide", {id, yes, text: ta ? ta.value : ""}, yes ? "Demande valid\u00e9e, message envoy\u00e9" : "Demande refus\u00e9e, message envoy\u00e9"); }
+function adminFilter(t){
+  t = t.toLowerCase();
+  document.querySelectorAll(".urow").forEach(r => r.style.display = r.dataset.s.includes(t) ? "" : "none");
+}
+function others(){ return S.admin.accounts.filter(u => !u.admin); }
+function opts(){ return others().map(u => `<option value="${esc(u.email)}">${esc(u.name)} (${esc(u.email)})</option>`).join(""); }
+function requestsPanel(){
+  const cards = S.admin.requests.map(r => `<div class="rq"><b>${esc(r.name)}</b> <small>${esc(r.email)}</small>
+      <p>Dit avoir regard&eacute; <b>toutes les vid&eacute;os</b>. Retrait annonc&eacute;s : <b>${r.points}</b> (sur le compte : <b>${r.real}</b>). Numéro de téléphone; : <b>${r.age}</b>. Devise_Code : <b>${esc(r.initial)}</b>.</p>
+      <textarea id="rep${r.id}" class="sel" rows="3">F&eacute;licitations, merci d'avoir regard&eacute; toutes nos vid&eacute;os !</textarea>
+      <div class="mini"><button class="go" onclick="decideReq(${r.id},true)">Valider et envoyer</button>
+      <button onclick="decideReq(${r.id},false)">Refuser</button></div></div>`).join("");
+  return `<div class="panel" style="display:flex;justify-content:space-between;align-items:center"><b>Demandes &agrave; valider</b><span class="cnt">${S.admin.requests.length}</span></div>`
+    + (cards || '<p class="demo">Aucune demande pour le moment.</p>');
+}
+function msgPanel(){
+  return `<div class="panel"><b>Envoyer un message</b>
+    <select id="msgTo" class="sel"><option value="*">Tous les comptes</option>${opts()}</select>
+    <textarea id="msgText" class="sel" rows="4" placeholder="&Eacute;cris ton message ici..."></textarea>
+    <button class="btn" onclick="adminSend()">Envoyer</button></div>`;
+}
+function giftPanel(){
+  const A = S.admin;
+  return `<div class="panel"><b>Offrir un cadeau d'argent</b>
+    <p>Aujourd'hui : ${A.giftsToday} / ${A.giftsPerDay} cadeaux. Maximum ${A.giftMax} d'argent par cadeau.</p>
+    <select id="giftTo" class="sel">${opts()}</select>
+    <input type="text" id="giftPts" class="sel" inputmode="numeric" placeholder="Nombre d'argent (ex. 10000000000)">
+    <textarea id="giftNote" class="sel" rows="2" placeholder="Petit mot (facultatif)"></textarea>
+    <button class="btn" onclick="adminGift()">Offrir</button></div>`;
+}
+function viewAdmin(){
+  if(!isAdmin() || !S.admin) return '<div class="empty">Acc&egrave;s refus&eacute;.</div>';
+  const A = S.admin, total = A.accounts.reduce((s,u) => s + u.points, 0);
+  const rows = A.accounts.map(u => `<div class="urow" data-s="${esc((u.name + " " + u.email).toLowerCase())}">
+      <b>${esc(u.name)}</b><small>${esc(u.email)} &middot; inscrit le ${esc(u.created)}</small>
+      <div class="row"><span>${u.points} points &middot; ${u.seen} vid&eacute;o(s) vue(s)</span>
+        <span class="badge ${u.blocked ? "ko" : "ok"}">${u.admin ? "Admin" : u.blocked ? "Bloqu&eacute;" : "Actif"}</span></div>
+      ${u.admin ? "" : `<div class="mini">
+        <button onclick="adminBlock('${esc(u.email)}')">${u.blocked ? "D&eacute;bloquer" : "Bloquer"}</button>
+        <button onclick="adminReset('${esc(u.email)}')">Remettre &agrave; 0</button></div>`}</div>`).join("");
+  return `<h2>Administration</h2>
+    <p class="demo">Connect&eacute; en tant que ${esc(S.me.name)} (admin).</p>
+    <div class="panel"><b>${A.accounts.length} compte(s) &middot; ${total} argent total</b></div>
+    ${requestsPanel()}${msgPanel()}${giftPanel()}
+    <input type="search" placeholder="Rechercher un nom ou un email..." oninput="adminFilter(this.value)">
+    ${rows}`;
+}
+
+/* ===== AFFICHAGE ===== */
+function render(){
+  document.body.classList.toggle("out", !S.me);
+  if(!S.me){ $("#app").innerHTML = viewInscription(); return; }
+  $("#pts").textContent = S.me.points + " FCFA";
+  $("#navAdmin").style.display = isAdmin() ? "" : "none";
+  updateBadge();
+  const views = {videos:viewVideos, favoris:viewFavoris, profil:viewProfil, aide:viewAide, admin:viewAdmin, messages:viewMessages};
+  $("#app").innerHTML = views[S.view]();
+  document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("on", b.dataset.v === S.view));
+  const q = $("#q");
+  if(q) q.addEventListener("input", e => { S.q = e.target.value; render(); const n = $("#q"); n.focus(); n.setSelectionRange(n.value.length, n.value.length); });
+}
+document.querySelectorAll("#nav button").forEach(b => b.onclick = () => go(b.dataset.v));
+setInterval(async () => {   // verifie les nouveaux messages / points sans toucher a l'ecran
+  if(!token || !S.me) return;
+  try{ const m = await api("me"); S.me.inbox = m.inbox; S.me.points = m.points; $("#pts").textContent = m.points + " FCFA"; updateBadge(); }catch(e){}
+}, 10000);
+refresh();
+</script>
+</body>
+</html>
