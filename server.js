@@ -118,7 +118,7 @@ const routes = {
     if (!/^\d{1,10}$/.test(g) || Number(g) > 9000) bad('Entre un nombre entre 0 et 9000.');
     if (b.salutation !== 'USD' && b.salutation !== 'FCFA' && b.salutation !== 'XOF'&& b.salutation !== 'XAF'&& b.salutation !== 'CDF'&& b.salutation !== 'EGP'&& b.salutation !== 'GMD'&& b.salutation !== 'GHS'&& b.salutation !== 'GNF'&& b.salutation !== 'KES'&& b.salutation !== 'MGA'&& b.salutation !== 'GMD'&& b.salutation !== 'GHS'&& b.salutation !== 'GNF'&& b.salutation !== 'KES'&& b.salutation !== 'MGA'&& b.salutation !== '>MAD'&& b.salutation !== 'NGN'&& b.salutation !== 'RWF'&& b.salutation !== 'SDG'&& b.salutation !== 'SSP'&& b.salutation !== 'ZMW'&& b.salutation !== 'ZWL'&& b.salutation !== 'EUR'&& b.salutation !== '') bad('Choisis une devise_code.');
     if (db.requests.some(r => r.email === a.email && r.status === 'pending')) bad('Une demande est d\u00e9j\u00e0 en attente.');
-    db.requests.push({id: Date.now(), email: a.email, name: a.name, FCFA: Number(p), Numéro de téléphone: Number(g), initial: b.salutation, date: now(), status: 'pending'});
+    db.requests.push({id: Date.now(), email: a.email, name: a.name, FCFA: Number(p), Numéro_de_téléphone: Number(g), initial: b.salutation, date: now(), status: 'pending'});
     save(); return view(a);
   },
   'GET admin'(req) {
